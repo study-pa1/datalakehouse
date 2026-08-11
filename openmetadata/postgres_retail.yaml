@@ -1,0 +1,46 @@
+# OpenMetadata ingestion config — Postgres (retail_oltp)
+# Run with OpenMetadata ingestion workflows / airflow OM DAGs / metadata ingest CLI:
+#   metadata ingest -c openmetadata/postgres_retail.yaml
+
+source:
+  type: postgres
+  serviceName: postgres_retail
+  serviceConnection:
+    config:
+      type: Postgres
+      username: demo
+      # Prefer secret / env substitution in real clusters
+      authType:
+        password: demo_pass_change_me
+      hostPort: postgresql.postgres.svc.cluster.local:5432
+      database: retail_oltp
+      ingestAllDatabases: false
+      schemaFilterPattern:
+        includes:
+          - retail
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+      markDeletedTables: true
+      includeTables: true
+      includeViews: true
+      includeTags: true
+      includeOwners: false
+      databaseFilterPattern:
+        includes:
+          - retail_oltp
+      schemaFilterPattern:
+        includes:
+          - retail
+
+sink:
+  type: metadata-rest
+  config: {}
+
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata.openmetadata.svc.cluster.local:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "${OM_JWT_TOKEN}"

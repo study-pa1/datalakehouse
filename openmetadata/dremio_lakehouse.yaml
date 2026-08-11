@@ -1,0 +1,41 @@
+# OpenMetadata ingestion — Dremio (lakehouse semantic layer)
+# Requires OpenMetadata Dremio connector.
+
+source:
+  type: dremio
+  serviceName: dremio_lakehouse
+  serviceConnection:
+    config:
+      type: Dremio
+      username: dremio
+      password: "${DREMIO_PASSWORD}"
+      hostPort: dremio-client.dremio.svc.cluster.local:9047
+      # Community / Software deployments typically use this pattern
+      scheme: http
+      sslConfig: {}
+      # Limit to demo space when possible via filter patterns
+  sourceConfig:
+    config:
+      type: DatabaseMetadata
+      markDeletedTables: true
+      includeTables: true
+      includeViews: true
+      schemaFilterPattern:
+        includes:
+          - LakehouseDemo
+          - silver
+          - gold
+          - "LakehouseDemo.silver"
+          - "LakehouseDemo.gold"
+
+sink:
+  type: metadata-rest
+  config: {}
+
+workflowConfig:
+  loggerLevel: INFO
+  openMetadataServerConfig:
+    hostPort: http://openmetadata.openmetadata.svc.cluster.local:8585/api
+    authProvider: openmetadata
+    securityConfig:
+      jwtToken: "${OM_JWT_TOKEN}"

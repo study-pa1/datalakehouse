@@ -1,0 +1,40 @@
+# Sample profiler / data quality checks for OpenMetadata Test Suite
+# Import or recreate via UI: Quality → Test Suites
+
+testSuites:
+  - name: "gold_daily_sales_dq"
+    entity: "dremio_lakehouse.LakehouseDemo.gold.daily_sales"
+    tests:
+      - name: "rows_not_empty"
+        testDefinition: "tableRowCountToBeBetween"
+        params:
+          minValue: 1
+          maxValue: 1000000
+      - name: "gross_sales_non_negative"
+        testDefinition: "columnValuesToBeBetween"
+        column: gross_sales
+        params:
+          minValue: 0
+
+  - name: "retail_orders_dq"
+    entity: "postgres_retail.retail_oltp.retail.orders"
+    tests:
+      - name: "order_id_unique"
+        testDefinition: "columnValuesToBeUnique"
+        column: order_id
+      - name: "status_allowed"
+        testDefinition: "columnValuesToBeInSet"
+        column: order_status
+        params:
+          allowedValues:
+            - PENDING
+            - CONFIRMED
+            - SHIPPED
+            - DELIVERED
+            - CANCELLED
+            - RETURNED
+      - name: "total_amt_positive"
+        testDefinition: "columnValuesToBeBetween"
+        column: total_amt
+        params:
+          minValue: 0
