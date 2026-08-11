@@ -1,0 +1,4 @@
+# Optional extras if building a custom Airflow image for this demo
+apache-airflow-providers-postgres>=5.10.0
+apache-airflow-providers-amazon>=8.16.0
+requests>=2.31.0

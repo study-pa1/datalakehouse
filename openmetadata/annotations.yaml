@@ -1,0 +1,59 @@
+# OpenMetadata lineage / usage sample annotations via API payload templates.
+# Apply with scripts/openmetadata_annotate.sh after metadata ingestion.
+
+entities:
+  - fqn: "dremio_lakehouse.LakehouseDemo.gold.daily_sales"
+    description: >
+      Daily sales mart joining silver orders with store and region dimensions.
+      Powered by Dremio over Postgres OLTP. Used by Superset Sales Overview dashboard.
+    tags:
+      - "Tier.Gold"
+      - "Domain.Sales"
+    owners:
+      - "data-platform"
+
+  - fqn: "dremio_lakehouse.LakehouseDemo.gold.product_performance"
+    description: >
+      Product revenue, COGS, and gross margin aggregated from order items.
+    tags:
+      - "Tier.Gold"
+      - "Domain.Merchandising"
+
+  - fqn: "dremio_lakehouse.LakehouseDemo.gold.funnel_daily"
+    description: >
+      Digital funnel metrics from clickstream bronze files on HPE Data Fabric.
+    tags:
+      - "Tier.Gold"
+      - "Domain.Digital"
+
+  - fqn: "dremio_lakehouse.LakehouseDemo.gold.inventory_risk"
+    description: >
+      Store/SKU inventory risk status derived from Data Fabric inventory snapshots.
+    tags:
+      - "Tier.Gold"
+      - "Domain.SupplyChain"
+
+  - fqn: "postgres_retail.retail_oltp.retail.orders"
+    description: Operational order header table (source of truth for transactions).
+    tags:
+      - "Tier.Bronze"
+      - "PII.None"
+
+  - fqn: "postgres_retail.retail_oltp.retail.customers"
+    description: Customer master; contains email/phone PII.
+    tags:
+      - "Tier.Bronze"
+      - "PII.Email"
+      - "PII.Phone"
+
+glossary:
+  - name: "Lakehouse Demo Glossary"
+    terms:
+      - name: Gross Sales
+        description: Sum of order total_amt excluding cancelled orders.
+      - name: Gross Margin
+        description: Revenue minus COGS (quantity * unit_cost).
+      - name: Reorder Point
+        description: Inventory threshold that triggers replenishment risk status.
+      - name: Loyalty Tier
+        description: Bronze/Silver/Gold/Platinum customer segmentation.

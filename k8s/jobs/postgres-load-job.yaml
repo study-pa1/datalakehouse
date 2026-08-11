@@ -1,0 +1,64 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: lakehouse-load-postgres
+  namespace: postgres
+  labels:
+    app: lakehouse-demo
+spec:
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app: lakehouse-demo
+        job: load-postgres
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: psql-loader
+          image: postgres:15
+          env:
+            - name: PGHOST
+              value: postgresql.postgres.svc.cluster.local
+            - name: PGPORT
+              value: "5432"
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql
+                  key: postgres-user
+                  optional: true
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql
+                  key: postgres-password
+            - name: PGDATABASE
+              value: retail_oltp
+          command:
+            - bash
+            - -lc
+            - |
+              set -euo pipefail
+              echo "Waiting for Postgres..."
+              until pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER"; do sleep 2; done
+              psql -d postgres -tc "SELECT 1 FROM pg_database WHERE datname='retail_oltp'" | grep -q 1 \
+                || psql -d postgres -c "CREATE DATABASE retail_oltp;"
+              for f in /sql/01_schema.sql /sql/02_seed.sql /sql/03_orders.sql /sql/04_inventory.sql; do
+                echo "Loading $f"
+                psql -f "$f"
+              done
+              psql -c "SELECT 'orders' t, count(*) FROM retail.orders UNION ALL SELECT 'customers', count(*) FROM retail.customers;"
+          volumeMounts:
+            - name: sql
+              mountPath: /sql
+      volumes:
+        - name: sql
+          configMap:
+            name: lakehouse-postgres-sql
+# NOTE: Create the ConfigMap from files first:
+# kubectl -n postgres create configmap lakehouse-postgres-sql \
+#   --from-file=01_schema.sql=sample-data/postgres/01_schema.sql \
+#   --from-file=02_seed.sql=sample-data/postgres/02_seed.sql \
+#   --from-file=03_orders.sql=sample-data/postgres/03_orders.sql \
+#   --from-file=04_inventory.sql=sample-data/postgres/04_inventory.sql

@@ -1,0 +1,28 @@
+# ConfigMap + optional Job helpers for mounting demo assets into Airflow
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: lakehouse-demo-airflow-variables
+  namespace: airflow
+  labels:
+    app: lakehouse-demo
+data:
+  lakehouse_s3_bucket: "lakehouse-demo"
+  dremio_base_url: "http://dremio-client.dremio.svc.cluster.local:9047"
+  dremio_space: "LakehouseDemo"
+  dremio_s3_source: "hpe_datafabric"
+  dremio_pg_source: "postgres_retail"
+  lakehouse_local_bronze_path: "/opt/airflow/sample-data/lake/bronze"
+---
+# Example PVC for sample data shared with Airflow workers (optional)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lakehouse-sample-data
+  namespace: airflow
+spec:
+  accessModes: ["ReadOnlyMany"]
+  resources:
+    requests:
+      storage: 2Gi
+  # storageClassName: <your-class>
